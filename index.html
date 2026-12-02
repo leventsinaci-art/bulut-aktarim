@@ -4,190 +4,294 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bulut Aktarım</title>
-<meta name="description" content="Google Drive ile Dropbox arasında iki yönlü dosya ve klasör kopyalama.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231A73E8'/%3E%3Cpath fill='white' d='M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z'/%3E%3C/svg%3E">
+<meta name="description" content="Google Drive ve Dropbox hesapları arasında her yöne dosya ve klasör kopyalama.">
+<meta name="theme-color" content="#060914">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322D3EE'/%3E%3Cstop offset='1' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cpath fill='white' d='M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z'/%3E%3C/svg%3E">
 <style>
 :root{
-  --brand:#1A73E8; --brand-dark:#0B57D0; --violet:#6C47FF; --ok:#1E8E3E; --warn:#F29900; --err:#D93025;
-  --bg:#F3F6FB; --card:#FFFFFF; --text:#1F2329; --muted:#5F6670; --line:#E3E7EE; --hover:#F1F5FD; --chip:#E8F0FE;
-  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#111418; --card:#1B1F25; --text:#E8EAED; --muted:#A0A7B1; --line:#2C323A; --hover:#232934; --chip:#22314D;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3); }
+  --space0:#060914; --space1:#0A0F22; --space2:#10173A;
+  --glass:rgba(18,26,61,.72); --glass-strong:rgba(20,29,69,.92); --stroke:rgba(165,180,255,.2);
+  --cyan:#22D3EE; --blue:#3B82F6; --violet:#8B5CF6; --pink:#EC4899; --green:#34F5A0; --warn:#FBBF24; --err:#F87171;
+  --hi:#E8ECFF; --lo:#8C96C3;
+  --grad:linear-gradient(90deg,#22D3EE,#3B82F6,#8B5CF6);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+body{background:var(--space0);color:var(--hi);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;
+  background-image:radial-gradient(800px 500px at 100% -10%,rgba(34,211,238,.10),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(139,92,246,.10),transparent 60%);background-attachment:fixed}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-button:disabled{cursor:default;opacity:.5}
-.hdr{background:linear-gradient(135deg,#1A73E8 0%,#0061FE 50%,#6C47FF 100%);color:#fff;padding:28px 16px 64px;border-radius:0 0 32px 32px}
-.hdr-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.hdr .logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
-.hdr h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.2px}
-.hdr p{margin:2px 0 0;opacity:.88;font-size:14px}
-main{max-width:760px;margin:-40px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
-.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:18px}
-.card h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
-.accounts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:560px){.accounts{grid-template-columns:1fr}}
-.acc{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;min-width:0}
-.acc .ic{width:44px;height:44px;border-radius:50%;background:var(--hover);display:grid;place-items:center;flex:none}
-.acc .meta{flex:1;min-width:0}
-.acc .name{font-weight:600}
-.acc .sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc .sub.ok{color:var(--ok)}
-.btn{border-radius:999px;padding:9px 16px;font-weight:600;background:var(--brand);color:#fff;white-space:nowrap}
-.btn:hover:not(:disabled){background:var(--brand-dark)}
-.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
-.btn.ghost:hover:not(:disabled){background:var(--hover)}
-.btn.big{width:100%;padding:15px;font-size:16px;border-radius:16px}
-.btn.danger{background:transparent;color:var(--err);border:1px solid var(--line)}
-.dir{display:flex;align-items:center;gap:12px}
-.side{flex:1;border-radius:16px;background:var(--hover);padding:14px;display:flex;align-items:center;gap:10px;min-width:0}
-.side small{display:block;color:var(--muted);font-size:12px}
-.side b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.swap{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#1A73E8,#6C47FF);box-shadow:0 4px 12px rgba(26,115,232,.35);transition:transform .25s}
-.swap:hover:not(:disabled){transform:rotate(180deg)}
-.pick{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);text-align:left;margin-top:10px}
-.pick:hover:not(:disabled){background:var(--hover)}
-.pick .num{width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--brand);font-weight:700;display:grid;place-items:center;flex:none}
-.pick .num.done{background:var(--ok);color:#fff}
-.pick .t{flex:1;min-width:0}
-.pick .t b{display:block}
-.pick .t span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+button:disabled{cursor:default}
 .hidden{display:none!important}
-/* Progress */
+.mono{font-variant-numeric:tabular-nums}
+
+/* Başlık */
+.hdr{position:relative;overflow:hidden;background:linear-gradient(135deg,#0A1A3F,#14205A 50%,#2A1661);border-bottom:1px solid rgba(34,211,238,.15);border-radius:0 0 32px 32px;padding:26px 16px 22px}
+.hdr::before,.hdr::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hdr::before{width:300px;height:300px;right:-100px;top:-150px;background:radial-gradient(circle,rgba(34,211,238,.33),transparent 70%)}
+.hdr::after{width:260px;height:260px;left:-80px;bottom:-140px;background:radial-gradient(circle,rgba(139,92,246,.33),transparent 70%)}
+.hdr-in{position:relative;max-width:820px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--grad);box-shadow:0 0 24px rgba(34,211,238,.45)}
+.top .t{flex:1;min-width:0}
+.top small{display:block;letter-spacing:2.5px;font-size:11px;color:var(--cyan);font-weight:700}
+.top h1{margin:2px 0 0;font-size:22px;font-weight:700}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--hi)}
+.iconbtn:hover{background:rgba(255,255,255,.12)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-weight:700}
+.stat span{color:var(--lo);font-size:12px}
+.success{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--lo)}
+.success .bar{flex:1}
+.success b{color:var(--green);min-width:40px;text-align:right}
+
+main{max-width:820px;margin:18px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.tile{position:relative;background:linear-gradient(180deg,rgba(23,32,74,.8),rgba(14,20,51,.7));border:1px solid var(--stroke);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+.tile::before{content:"";position:absolute;top:-1px;left:22px;right:22px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.tile-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tile-h h2{margin:0;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--lo);font-weight:700;flex:1}
+.tile-h .count{font-size:12px;color:var(--cyan)}
+.link{color:var(--cyan);font-size:13px;font-weight:600}
+
+/* Hesaplar */
+.strip{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.chip{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0}
+.av{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff;background:linear-gradient(135deg,#1F2A55,#2A2460);border:2px solid var(--stroke)}
+.chip.src .av{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.5)}
+.chip.dst .av{border-color:var(--violet);box-shadow:0 0 14px rgba(139,92,246,.5)}
+.chip.src.dst .av{border-color:var(--pink);box-shadow:0 0 14px rgba(236,72,153,.5)}
+.av .badge{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--space1);border:1px solid var(--stroke);display:grid;place-items:center}
+.av .warnDot{position:absolute;left:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:var(--warn);border:2px solid var(--space1)}
+.chip.add .av{background:transparent;border-style:dashed;color:var(--cyan);font-size:28px;font-weight:400}
+.chip .lbl{font-size:12px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:9px;letter-spacing:1px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,211,238,.14);color:var(--cyan)}
+.tag.d{background:rgba(139,92,246,.18);color:#B9A2FF}
+.tag.b{background:rgba(236,72,153,.18);color:#F9A8D4}
+.tag.none{visibility:hidden}
+
+/* Akış */
+.flow{position:relative;display:flex;align-items:center;gap:0}
+.pod{flex:1;min-width:0;border-radius:18px;padding:14px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);text-align:left;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,background .2s}
+.pod:hover{background:rgba(255,255,255,.07)}
+.pod.s{border-color:rgba(34,211,238,.45)} .pod.d{border-color:rgba(139,92,246,.5)}
+.pod .role{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--cyan)}
+.pod.d .role{color:#B9A2FF}
+.pod .who{display:flex;align-items:center;gap:10px;min-width:0}
+.pod .lg{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);display:grid;place-items:center;flex:none}
+.pod .svc{font-weight:700;display:block}
+.pod .acc{color:var(--lo);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .who>div{min-width:0}
+.pipe{position:relative;width:84px;flex:none;height:60px;display:grid;place-items:center}
+.pipe svg.line{position:absolute;inset:0;width:100%;height:100%}
+.pipe .dash{stroke-dasharray:4 8;animation:flow 1.2s linear infinite}
+.running .pipe .dash{animation-duration:.35s}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.swap{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--grad);box-shadow:0 0 18px rgba(59,130,246,.55);transition:transform .3s}
+.swap:hover:not(:disabled){transform:rotate(180deg)}
+.swap:disabled{opacity:.5}
+@media (max-width:560px){.pipe{width:56px}.swap{width:40px;height:40px}.pod{padding:12px}.pod .lg{display:none}}
+.rows{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.prow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);text-align:left;width:100%}
+.prow:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.prow:disabled{opacity:.5}
+.prow .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(34,211,238,.12);color:var(--cyan)}
+.prow .ic.v{background:rgba(139,92,246,.16);color:#B9A2FF}
+.prow .tx{flex:1;min-width:0}
+.prow small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--lo);font-weight:700}
+.prow span.v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbtn{width:100%;margin-top:14px;padding:15px;border-radius:32px;font-weight:700;font-size:16px;color:#fff;background:var(--grad);box-shadow:0 6px 24px rgba(59,130,246,.35);transition:filter .2s,transform .1s}
+.gbtn:hover:not(:disabled){filter:brightness(1.1)}
+.gbtn:active:not(:disabled){transform:scale(.99)}
+.gbtn:disabled{background:linear-gradient(90deg,#1F2A55,#2A2460);box-shadow:none;color:var(--lo)}
+.obtn{border-radius:999px;padding:9px 18px;font-weight:600;border:1px solid var(--stroke);color:var(--hi);background:rgba(255,255,255,.04)}
+.obtn:hover{background:rgba(255,255,255,.1)}
+.obtn.red{color:var(--err)}
+.busy .rows,.busy #start,.busy #hint{display:none}
+.busy .pod{cursor:default}
+.note{font-size:13px;color:var(--lo);margin:10px 4px 0}
+
+/* İlerleme */
 .prog{display:flex;gap:20px;align-items:center}
 @media (max-width:560px){.prog{flex-direction:column;align-items:stretch}.ring{align-self:center}}
-.ring{position:relative;width:132px;height:132px;flex:none}
-.ring svg{transform:rotate(-90deg)}
-.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700}
-.stats{flex:1;min-width:0}
-.stats .phase{font-weight:600;font-size:17px}
-.stats .file{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 10px}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1A73E8,#6C47FF);transition:width .2s}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:12px;font-size:13px}
-.grid span{color:var(--muted)}
-.grid b{display:block;font-size:15px;color:var(--text)}
-.log{margin-top:14px;max-height:220px;overflow:auto;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.ring{position:relative;width:140px;height:140px;flex:none}
+.ring svg{transform:rotate(-90deg);filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:700}
+.pinfo{flex:1;min-width:0}
+.pinfo .phase{font-weight:700;font-size:18px}
+.pinfo .ttl{color:var(--lo);font-size:13px;margin-top:2px}
+.pinfo .nums{margin-top:10px;font-size:14px}
+.pinfo .spd{font-size:24px;font-weight:700;color:var(--cyan);margin-top:6px}
+.pinfo .spd small{font-size:13px;color:var(--lo);font-weight:400;margin-left:6px}
+.sub{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--stroke)}
+.sub small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--lo);font-weight:700;margin-bottom:8px}
+canvas#chart{width:100%;height:90px;display:block}
+.file{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin-bottom:8px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .25s;box-shadow:0 0 10px rgba(34,211,238,.6)}
+.log{max-height:200px;overflow:auto;font-size:13px}
 .log div{padding:3px 0;word-break:break-word}
 .log .e{color:var(--err)} .log .s{color:var(--warn)}
-.prog-actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
-/* Browser modal */
-.modal{position:fixed;inset:0;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.sheet{background:var(--card);width:100%;max-width:720px;height:min(86vh,760px);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.sheet-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.pact{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.reauth{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);display:flex;gap:12px;align-items:center;color:#FDE68A;font-size:14px}
+.reauth span{flex:1}
+
+/* Geçmiş */
+.hist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--stroke)}
+.hrow .st{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700}
+.hrow .st.ok{background:rgba(52,245,160,.14);color:var(--green)}
+.hrow .st.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+.hrow .st.err{background:rgba(248,113,113,.14);color:var(--err)}
+.hrow .tx{flex:1;min-width:0}
+.hrow .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
+.hrow .tx span{color:var(--lo);font-size:12px}
+.empty{color:var(--lo);text-align:center;padding:18px 8px;font-size:14px}
+
+/* APK kartı */
+.apk{display:flex;align-items:center;gap:14px}
+.apk .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(52,245,160,.12);color:var(--green)}
+.apk .tx{flex:1;min-width:0}
+.apk .tx b{display:block}
+.apk .tx span{color:var(--lo);font-size:13px}
+@media (max-width:560px){.apk{flex-wrap:wrap}.apk a{width:100%;text-align:center}}
+a.obtn{text-decoration:none;display:inline-block}
+
+/* Pencereler */
+.modal{position:fixed;inset:0;background:rgba(3,5,12,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet{background:linear-gradient(180deg,#141D45,#0E1433);border:1px solid var(--stroke);width:100%;max-width:720px;max-height:min(88vh,780px);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+.sheet.small{max-width:460px}
+.sheet-h{padding:14px 16px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:10px}
 .sheet-h b{flex:1;font-size:17px}
-.iconbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
-.iconbtn:hover{background:var(--hover)}
-.crumbs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
-.crumbs button{background:var(--chip);color:var(--brand);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
-.crumbs button:last-child{background:var(--brand);color:#fff}
-.list{flex:1;overflow:auto}
-.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
-.row:hover{background:var(--hover)}
+.sheet-h .iconbtn{width:38px;height:38px}
+.sheet-b{padding:14px 16px;overflow:auto}
+.sheet-b p{color:var(--lo);font-size:13px;margin:0 0 12px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;text-align:left;border:1px solid transparent}
+.arow:hover{background:rgba(255,255,255,.06);border-color:var(--stroke)}
+.arow .av{width:42px;height:42px;font-size:16px}
+.arow .av .badge{width:20px;height:20px}
+.arow .tx{flex:1;min-width:0}
+.arow .tx div{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .tx span{color:var(--lo);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow.red .tx div{color:var(--err)}
+.sep{height:1px;background:var(--stroke);margin:8px 0}
+.crumbs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--stroke);flex:none}
+.crumbs button{background:rgba(34,211,238,.12);color:var(--cyan);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.crumbs button:last-child{background:var(--grad);color:#fff}
+.list{flex:1;overflow:auto;min-height:200px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(165,180,255,.08);cursor:pointer;user-select:none}
+.row:hover{background:rgba(255,255,255,.05)}
 .row .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
 .row .nm{flex:1;min-width:0}
 .row .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .nm small{color:var(--muted);font-size:12px}
-.cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);flex:none;display:grid;place-items:center}
-.row.sel .cb{background:var(--brand);border-color:var(--brand)}
-.row.sel{background:var(--chip)}
-.open{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--muted)}
-.open:hover{background:var(--line)}
-.empty,.loading{padding:40px 16px;text-align:center;color:var(--muted)}
-.sheet-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.sheet-f span{flex:1;color:var(--muted);font-size:13px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#202124;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}
+.row .nm small{color:var(--lo);font-size:12px}
+.cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--lo);flex:none;display:grid;place-items:center}
+.row.sel .cb{background:var(--cyan);border-color:var(--cyan)}
+.row.sel{background:rgba(34,211,238,.08)}
+.open{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--lo)}
+.open:hover{background:rgba(255,255,255,.1);color:var(--hi)}
+.loading{padding:40px 16px;text-align:center;color:var(--lo)}
+.spin{width:28px;height:28px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--cyan);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.reauth{background:#FEF7E0;color:#5F4200;border-radius:14px;padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:center}
-.reauth span{flex:1}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
+.sheet-f{padding:12px 16px;border-top:1px solid var(--stroke);display:flex;align-items:center;gap:10px}
+.sheet-f span{flex:1;color:var(--lo);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-f .gbtn{width:auto;margin:0;padding:10px 22px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B2450;border:1px solid var(--stroke);color:var(--hi);padding:12px 18px;border-radius:14px;font-size:14px;z-index:30;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+.enter{animation:enter .5s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+footer{text-align:center;color:var(--lo);font-size:12px;padding:0 16px 30px}
 </style>
 </head>
 <body>
 <header class="hdr">
   <div class="hdr-in">
-    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#fff" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg></div>
-    <div><h1>Bulut Aktarım</h1><p>Google Drive ⇄ Dropbox dosya ve klasör kopyalama</p></div>
+    <div class="top">
+      <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#fff" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg></div>
+      <div class="t"><small>BULUT AKTARIM</small><h1 id="greet">Merhaba</h1></div>
+      <button class="iconbtn" id="histBtn" title="Aktarım geçmişi" aria-label="Aktarım geçmişi"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3m-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8z"/></svg></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="mono" id="stT">0</b><span>Aktarım</span></div>
+      <div class="stat"><b class="mono" id="stF">0</b><span>Dosya</span></div>
+      <div class="stat"><b class="mono" id="stD">0 B</b><span>Taşınan veri</span></div>
+    </div>
+    <div class="success"><span>Başarı</span><div class="bar"><i id="succBar"></i></div><b class="mono" id="succTxt">—</b></div>
   </div>
 </header>
 
 <main>
-  <section class="card">
-    <h2>Hesaplar</h2>
-    <div class="accounts">
-      <div class="acc">
-        <div class="ic" data-icon="drive"></div>
-        <div class="meta"><div class="name">Google Drive</div><div class="sub" id="gSub">Bağlı değil</div></div>
-        <button class="btn" id="gBtn">Bağlan</button>
-      </div>
-      <div class="acc">
-        <div class="ic" data-icon="dropbox"></div>
-        <div class="meta"><div class="name">Dropbox</div><div class="sub" id="dSub">Bağlı değil</div></div>
-        <button class="btn" id="dBtn">Bağlan</button>
-      </div>
-    </div>
+  <section class="tile enter">
+    <div class="tile-h"><h2>Hesaplarım</h2><span class="count" id="accCount"></span></div>
+    <div class="strip" id="strip"></div>
   </section>
 
-  <section class="card" id="setup">
-    <h2>Aktarım</h2>
-    <div class="dir">
-      <div class="side"><span id="srcIc"></span><div style="min-width:0"><small>Kaynak</small><b id="srcName"></b></div></div>
-      <button class="swap" id="swap" title="Yönü değiştir"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z" transform="rotate(90 12 12)"/></svg></button>
-      <div class="side"><span id="dstIc"></span><div style="min-width:0"><small>Hedef</small><b id="dstName"></b></div></div>
+  <section class="tile enter" id="setup" style="animation-delay:.06s">
+    <div class="tile-h"><h2>Yeni aktarım</h2></div>
+    <div class="flow" id="flow">
+      <button class="pod s" id="podS"></button>
+      <div class="pipe">
+        <svg class="line" viewBox="0 0 84 60" preserveAspectRatio="none"><defs><linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          <line x1="0" y1="30" x2="84" y2="30" stroke="rgba(165,180,255,.18)" stroke-width="2"/>
+          <line class="dash" x1="0" y1="30" x2="84" y2="30" stroke="url(#pg)" stroke-width="3" stroke-linecap="round"/></svg>
+        <button class="swap" id="swap" title="Yönü değiştir" aria-label="Yönü değiştir"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z" transform="rotate(90 12 12)"/></svg></button>
+      </div>
+      <button class="pod d" id="podD"></button>
     </div>
-    <button class="pick" id="pickSrc">
-      <span class="num" id="n1">1</span>
-      <span class="t"><b>Kopyalanacakları seç</b><span id="srcSel">Henüz seçilmedi</span></span>
-      <span data-icon="chev"></span>
-    </button>
-    <button class="pick" id="pickDst">
-      <span class="num" id="n2">2</span>
-      <span class="t"><b>Hedef klasörü seç</b><span id="dstSel">Ana klasör</span></span>
-      <span data-icon="chev"></span>
-    </button>
-    <div style="margin-top:14px"><button class="btn big" id="start" disabled>Aktarımı başlat</button></div>
+    <div class="rows">
+      <button class="prow" id="pickSrc"><span class="ic" data-icon="files"></span><span class="tx"><small>KOPYALANACAKLAR</small><span class="v" id="srcSel"></span></span><span data-icon="chev"></span></button>
+      <button class="prow" id="pickDst"><span class="ic v" data-icon="folderO"></span><span class="tx"><small>HEDEF KLASÖR</small><span class="v" id="dstSel"></span></span><span data-icon="chev"></span></button>
+    </div>
+    <button class="gbtn" id="start" disabled>Aktarımı başlat</button>
     <p class="note" id="hint"></p>
   </section>
 
-  <section class="card hidden" id="progress">
-    <h2 id="pTitle">Aktarım</h2>
+  <section class="tile hidden" id="progress">
+    <div class="tile-h"><h2 id="pTitle">Aktarım</h2></div>
     <div class="prog">
       <div class="ring">
-        <svg width="132" height="132" viewBox="0 0 132 132">
-          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A73E8"/><stop offset="1" stop-color="#6C47FF"/></linearGradient></defs>
-          <circle cx="66" cy="66" r="56" fill="none" stroke="var(--line)" stroke-width="12"/>
-          <circle id="ringArc" cx="66" cy="66" r="56" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#3B82F6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
+          <circle id="ringArc" cx="70" cy="70" r="58" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
         </svg>
-        <div class="pct" id="pct">0%</div>
+        <div class="pct mono" id="pct">%0</div>
       </div>
-      <div class="stats">
+      <div class="pinfo">
         <div class="phase" id="phase">Hazırlanıyor…</div>
-        <div class="file" id="curFile">&nbsp;</div>
-        <div class="bar"><i id="fileBar"></i></div>
-        <div class="grid">
-          <div><span>Dosyalar</span><b id="sFiles">0 / 0</b></div>
-          <div><span>Boyut</span><b id="sBytes">0 B / 0 B</b></div>
-          <div><span>Hız</span><b id="sSpeed">–</b></div>
-          <div><span>Kalan süre</span><b id="sEta">–</b></div>
-        </div>
+        <div class="ttl" id="pSub"></div>
+        <div class="nums mono" id="nums"></div>
+        <div class="spd mono" id="spd">–</div>
       </div>
     </div>
-    <div class="reauth hidden" id="reauth"><span>Google oturumunun süresi doldu. Aktarım devam etsin diye yeniden giriş yap.</span><button class="btn" id="reauthBtn">Google'a giriş yap</button></div>
-    <div class="log hidden" id="log"></div>
-    <div class="prog-actions">
-      <button class="btn danger" id="cancel">İptal et</button>
-      <button class="btn hidden" id="done">Yeni aktarım</button>
+    <div class="sub"><small>CANLI HIZ</small><canvas id="chart" height="90"></canvas></div>
+    <div class="sub"><div class="file" id="curFile">&nbsp;</div><div class="bar"><i id="fileBar"></i></div></div>
+    <div class="reauth hidden" id="reauth"><span id="reauthTxt"></span><button class="obtn" id="reauthBtn">Giriş yap</button></div>
+    <div class="sub hidden" id="logBox"><small id="logTitle">SORUNLAR</small><div class="log" id="log"></div></div>
+    <div class="pact">
+      <button class="obtn red" id="cancel">İptal</button>
+      <button class="gbtn hidden" id="done" style="width:auto;margin:0;padding:10px 24px;font-size:15px">Kapat</button>
     </div>
   </section>
-  <p class="note" style="text-align:center">Dosyalar bilgisayarına kaydedilmez; parça parça doğrudan bir buluttan diğerine aktarılır. Aktarım sürerken bu sekmeyi açık tut.</p>
+
+  <section class="tile enter" style="animation-delay:.12s">
+    <div class="tile-h"><h2>Son aktarımlar</h2><button class="link" id="histAll">Tümünü gör</button></div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="tile enter hidden" id="apkCard" style="animation-delay:.18s">
+    <div class="apk">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38L16.9 9.13a11.4 11.4 0 0 0-9.8 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/></svg></div>
+      <div class="tx"><b>Android uygulaması · 1.0.8</b><span>Telefonda arka planda aktarım, bildirimle ilerleme. Kurulumda "Yine de yükle" demen gerekebilir.</span></div>
+      <a class="obtn" id="apkLink" href="apk/BulutAktarim-1.0.8.apk" download>APK'yı indir</a>
+    </div>
+  </section>
+  <p class="note" style="text-align:center">Dosyalar bilgisayarına kaydedilmez; parça parça doğrudan bir buluttan diğerine aktarılır. Hesapların ve geçmişin sadece bu tarayıcıda saklanır. Aktarım sürerken sekmeyi açık tut.</p>
 </main>
-<footer>Bulut Aktarım · web sürümü</footer>
+<footer>Bulut Aktarım · web sürümü 1.0.8</footer>
+
+<div class="modal hidden" id="menu"><div class="sheet small"><div class="sheet-h"><b id="menuTitle"></b><button class="iconbtn" data-close data-icon="close" aria-label="Kapat"></button></div><div class="sheet-b" id="menuBody"></div></div></div>
 
 <div class="modal hidden" id="modal">
   <div class="sheet">
@@ -199,9 +303,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
     </div>
     <div class="crumbs" id="crumbs"></div>
     <div class="list" id="list"></div>
-    <div class="sheet-f"><span id="mInfo"></span><button class="btn" id="mOk"></button></div>
+    <div class="sheet-f"><span id="mInfo"></span><button class="gbtn" id="mOk"></button></div>
   </div>
 </div>
+<canvas id="confetti"></canvas>
 <div class="toast hidden" id="toast"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -213,6 +318,7 @@ const CONFIG = {
   DROPBOX_APP_KEY: "aikb3hj0xglvpda",
 };
 const REDIRECT_URI = location.origin + location.pathname;
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const CHUNK = 8 * 1024 * 1024; // 8 MB (Drive için 256 KB'nin katı)
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const EXPORTS = {
@@ -222,26 +328,30 @@ const EXPORTS = {
   "application/vnd.google-apps.drawing": ["image/png", ".png"],
   "application/vnd.google-apps.script": ["application/vnd.google-apps.script+json", ".json"],
 };
+/* Drive → Drive kopyalarken bunlar yeniden Google biçimine çevrilir. */
+const REIMPORT = new Set(["application/vnd.google-apps.document", "application/vnd.google-apps.spreadsheet", "application/vnd.google-apps.presentation"]);
 
 /* ===== İkonlar ===== */
 const ICONS = {
-  drive: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="#0F9D58" d="M8.1 3.5h7.8l-7.4 12.8L4.6 9.6z"/><path fill="#FFC107" d="m15.9 3.5 7 12.1h-7.8l-7-12.1z"/><path fill="#4285F4" d="m22.9 15.6-3.9 6.8H5.1L9 15.6z"/><path fill="#0B8043" d="m4.6 9.6 3.9 6.7-3.4 6.1-4-6.8z"/></svg>',
-  dropbox: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="#0061FE" d="m7 2.5 5 3.2-5 3.2-5-3.2zm10 0 5 3.2-5 3.2-5-3.2zM7 8.9l5 3.2-5 3.2-5-3.2zm10 0 5 3.2-5 3.2-5-3.2zM7 16.4l5-3.2 5 3.2-5 3.2z"/></svg>',
+  drive: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#0F9D58" d="M8.1 3.5h7.8l-7.4 12.8L4.6 9.6z"/><path fill="#FFC107" d="m15.9 3.5 7 12.1h-7.8l-7-12.1z"/><path fill="#4285F4" d="m22.9 15.6-3.9 6.8H5.1L9 15.6z"/><path fill="#0B8043" d="m4.6 9.6 3.9 6.7-3.4 6.1-4-6.8z"/></svg>',
+  dropbox: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#3D8BFF" d="m7 2.5 5 3.2-5 3.2-5-3.2zm10 0 5 3.2-5 3.2-5-3.2zM7 8.9l5 3.2-5 3.2-5-3.2zm10 0 5 3.2-5 3.2-5-3.2zM7 16.4l5-3.2 5 3.2-5 3.2z"/></svg>',
   chev: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/></svg>',
   back: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>',
   close: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>',
   all: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h2V3a2 2 0 0 0-2 2m0 8h2v-2H3zm4 8h2v-2H7zM3 9h2V7H3zm10-6h-2v2h2zm6 0v2h2a2 2 0 0 0-2-2M5 21v-2H3a2 2 0 0 0 2 2m-2-4h2v-2H3zM9 3H7v2h2zm2 18h2v-2h-2zm8-8h2v-2h-2zm0 8a2 2 0 0 0 2-2h-2zm0-12h2V7h-2zm0 8h2v-2h-2zm-4 4h2v-2h-2zm0-16h2V3h-2zM7 17h10V7H7zm2-8h6v6H9z"/></svg>',
-  check: '<svg width="16" height="16" viewBox="0 0 24 24"><path fill="#fff" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
-  folder: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#F4B400" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24"><path fill="#060914" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+  folder: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#FBBF24" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></svg>',
+  folderO: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2m0 12H4V8h16z"/></svg>',
+  files: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M15 1H4a2 2 0 0 0-2 2v14h2V3h11zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m0 16H8V7h10z"/></svg>',
   file: '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>',
 };
 const FILE_COLORS = [
-  [/\.(jpe?g|png|gif|webp|heic|bmp|svg)$/i, "#E8F5E9", "#1E8E3E"],
-  [/\.(mp4|mov|avi|mkv|webm|3gp)$/i, "#FCE8E6", "#D93025"],
-  [/\.(mp3|wav|m4a|flac|ogg|aac)$/i, "#F3E8FD", "#9334E6"],
-  [/\.(zip|rar|7z|tar|gz)$/i, "#FEF7E0", "#B06000"],
-  [/\.(pdf)$/i, "#FCE8E6", "#C5221F"],
-  [/\.(docx?|txt|rtf|odt|xlsx?|csv|pptx?)$/i, "#E8F0FE", "#1A73E8"],
+  [/\.(jpe?g|png|gif|webp|heic|bmp|svg)$/i, "rgba(52,245,160,.14)", "#34F5A0"],
+  [/\.(mp4|mov|avi|mkv|webm|3gp)$/i, "rgba(236,72,153,.16)", "#F472B6"],
+  [/\.(mp3|wav|m4a|flac|ogg|aac)$/i, "rgba(139,92,246,.18)", "#B9A2FF"],
+  [/\.(zip|rar|7z|tar|gz)$/i, "rgba(251,191,36,.14)", "#FBBF24"],
+  [/\.(pdf)$/i, "rgba(248,113,113,.16)", "#F87171"],
+  [/\.(docx?|txt|rtf|odt|xlsx?|csv|pptx?)$/i, "rgba(59,130,246,.18)", "#60A5FA"],
 ];
 document.querySelectorAll("[data-icon]").forEach(el => el.innerHTML = ICONS[el.dataset.icon]);
 
@@ -269,13 +379,13 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<"
 let toastTimer;
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 4500);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 5000);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 class SkipError extends Error {}
 class CancelError extends Error {}
+let job = null;
 
-/* Geçici ağ hatalarında ve 429/5xx'te birkaç kez yeniden dener. */
 async function fetchRetry(url, opts, tries = 5) {
   for (let i = 0; ; i++) {
     if (job && job.cancelled) throw new CancelError("İptal edildi");
@@ -289,85 +399,108 @@ async function fetchRetry(url, opts, tries = 5) {
     return r;
   }
 }
+function b64url(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+/* Dropbox-API-Arg başlığı ASCII olmalı: Türkçe karakterleri \uXXXX olarak kodla. */
+function asciiJson(o) { return JSON.stringify(o).replace(/[\u007f-￿]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")); }
 
-/* ===== Google oturumu ===== */
-const google_ = {
-  token: null, exp: 0, email: null, client: null, waiters: [],
-  init() {
-    const s = store.get("g_auth");
-    if (s && s.exp > Date.now() + 60000) Object.assign(this, { token: s.token, exp: s.exp, email: s.email });
-    else if (s) this.email = s.email;
-  },
-  configured() { return !CONFIG.GOOGLE_CLIENT_ID.includes("BURAYA"); },
-  valid() { return this.token && this.exp > Date.now() + 60000; },
+/* ===== Hesaplar =====
+   Her hesap: {key, side:"drive"|"dropbox", email, name, ...belirteçler}. Liste localStorage'da. */
+const SIDE_LABEL = { drive: "Google Drive", dropbox: "Dropbox" };
+let accounts = store.get("accounts_v2") || [];
+(function migrateV1() {
+  if (accounts.length) return;
+  const g = store.get("g_auth"), d = store.get("d_auth");
+  if (g && g.email) accounts.push({ key: "g:" + g.email, side: "drive", email: g.email, name: "", token: g.token, exp: g.exp });
+  if (d && d.refresh) accounts.push({ key: "d:" + (d.email || "eski"), side: "dropbox", email: d.email || "Dropbox hesabı", name: "", access: d.access, refresh: d.refresh, exp: d.exp });
+  store.set("g_auth", null); store.set("d_auth", null);
+})();
+function saveAccounts() { store.set("accounts_v2", accounts); }
+const accByKey = k => accounts.find(a => a.key === k) || null;
+const initial = a => ((a.name || a.email || "?").trim()[0] || "?").toLocaleUpperCase("tr");
+const shortName = a => (a.name && a.name.split(" ")[0]) || (a.email || "").split("@")[0];
+const accValid = a => a.side === "dropbox" ? !!a.refresh : !!(a.token && a.exp > Date.now() + 60000);
+const HUES = ["#0EA5E9", "#6366F1", "#A855F7", "#EC4899", "#14B8A6", "#F59E0B", "#22C55E", "#3B82F6"];
+function avatarHtml(a, extra = "") {
+  let h = 0; for (const c of a.key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const col = HUES[h % HUES.length];
+  return `<span class="av" style="background:linear-gradient(135deg,${col},#1F2A55)">${esc(initial(a))}<span class="badge">${ICONS[a.side].replace(/width="22" height="22"/, 'width="14" height="14"')}</span>${!accValid(a) ? '<span class="warnDot" title="Yeniden giriş gerekli"></span>' : ""}${extra}</span>`;
+}
+
+/* Google: hesap başına belirteç (GIS token client). Açılır pencere için tıklama gerekir. */
+const GAuth = {
+  client: null, pending: null,
   ensureClient() {
     if (this.client) return this.client;
     if (!window.google || !google.accounts) throw new Error("Google giriş betiği yüklenemedi. Sayfayı yenile.");
     this.client = google.accounts.oauth2.initTokenClient({
-      client_id: CONFIG.GOOGLE_CLIENT_ID,
-      scope: "https://www.googleapis.com/auth/drive",
-      callback: resp => this.onToken(resp),
-      error_callback: err => this.onToken({ error: err.type || "popup_closed" }),
+      client_id: CONFIG.GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE,
+      callback: r => this.done(r),
+      error_callback: e => this.done({ error: e.type || "popup_closed" }),
     });
     return this.client;
   },
-  /* Kullanıcı tıklamasıyla çağrılmalı (açılır pencere). */
-  signIn() {
+  request(opts) {
     return new Promise((resolve, reject) => {
-      this.waiters.push({ resolve, reject });
-      try { this.ensureClient().requestAccessToken({ prompt: this.email ? "" : "consent", login_hint: this.email || undefined }); }
-      catch (e) { this.waiters = []; reject(e); }
+      if (this.pending) this.pending.reject(new Error("Önceki Google girişi yarıda kaldı"));
+      this.pending = { resolve, reject };
+      try { this.ensureClient().requestAccessToken(opts); } catch (e) { this.pending = null; reject(e); }
     });
   },
-  async onToken(resp) {
-    const ws = this.waiters; this.waiters = [];
-    if (resp.error) { ws.forEach(w => w.reject(new Error(resp.error === "popup_closed" ? "Google girişi kapatıldı" : "Google girişi başarısız: " + resp.error))); return; }
-    if (!google.accounts.oauth2.hasGrantedAllScopes(resp, "https://www.googleapis.com/auth/drive")) {
-      ws.forEach(w => w.reject(new Error("Drive izni verilmedi. Girişte Drive erişimi kutusunu işaretle."))); return;
-    }
-    this.token = resp.access_token; this.exp = Date.now() + (resp.expires_in || 3600) * 1000;
-    try {
-      const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", { headers: { Authorization: "Bearer " + this.token } });
-      const j = await r.json(); this.email = j.user && j.user.emailAddress || this.email || "Google hesabı";
-    } catch {}
-    store.set("g_auth", { token: this.token, exp: this.exp, email: this.email });
-    ws.forEach(w => w.resolve());
-    renderAccounts();
+  done(resp) {
+    const p = this.pending; this.pending = null; if (!p) return;
+    if (resp.error) return p.reject(new Error(resp.error === "popup_closed" ? "Google girişi kapatıldı" : resp.error === "popup_failed_to_open" ? "Tarayıcı Google giriş penceresini engelledi; açılır pencerelere izin ver." : "Google girişi başarısız: " + resp.error));
+    if (!google.accounts.oauth2.hasGrantedAllScopes(resp, DRIVE_SCOPE)) return p.reject(new Error("Drive izni verilmedi. Girişte Drive erişimi kutusunu işaretle."));
+    p.resolve(resp);
   },
-  signOut() {
-    if (this.token && window.google && google.accounts) google.accounts.oauth2.revoke(this.token, () => {});
-    this.token = null; this.exp = 0; this.email = null; store.set("g_auth", null); renderAccounts();
+  async profile(token) {
+    const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)", { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) throw new Error("Google hesabı okunamadı (" + r.status + ")");
+    return (await r.json()).user;
   },
-  /* Süre dolduysa: aktarım sırasında kullanıcıdan yeniden giriş ister. */
-  async getToken() {
-    if (this.valid()) return this.token;
-    if (job && job.running) {
-      $("reauth").classList.remove("hidden");
-      setPhaseNote("Google girişi bekleniyor");
-      await new Promise((resolve, reject) => { reauthWaiter = { resolve, reject }; });
-      return this.token;
-    }
-    throw new Error("Google oturumu sona erdi. Yukarıdan Google'a yeniden bağlan.");
+  async add() {
+    const resp = await this.request({ prompt: "select_account consent" });
+    const u = await this.profile(resp.access_token);
+    const key = "g:" + u.emailAddress.toLowerCase();
+    const acc = accByKey(key) || { key, side: "drive" };
+    Object.assign(acc, { email: u.emailAddress, name: u.displayName || "", token: resp.access_token, exp: Date.now() + (resp.expires_in || 3600) * 1000 });
+    if (!accByKey(key)) accounts.push(acc);
+    saveAccounts(); return acc;
   },
+  async refresh(acc) {
+    const resp = await this.request({ prompt: "", login_hint: acc.email });
+    const u = await this.profile(resp.access_token);
+    if (u.emailAddress.toLowerCase() !== acc.email.toLowerCase()) throw new Error(`Yanlış hesapla giriş yapıldı. ${acc.email} hesabını seç.`);
+    acc.token = resp.access_token; acc.exp = Date.now() + (resp.expires_in || 3600) * 1000;
+    saveAccounts(); renderAll(); return acc;
+  },
+  revoke(acc) { try { if (acc.token && window.google && google.accounts) google.accounts.oauth2.revoke(acc.token, () => {}); } catch {} },
 };
-let reauthWaiter = null;
+
+/* Aktarım sırasında süresi dolan Google hesabı için kullanıcıdan tıklama ister. */
+let reauthWait = null;
+function askReauth(acc) {
+  return new Promise((resolve, reject) => {
+    reauthWait = { acc, resolve, reject };
+    $("reauthTxt").textContent = `${acc.email} için Google oturumunun süresi doldu. Devam etmek için giriş yap.`;
+    $("reauth").classList.remove("hidden");
+    if (job) { job.note = "Google girişi bekleniyor"; paint(true); }
+  });
+}
 $("reauthBtn").onclick = async () => {
-  try { await google_.signIn(); $("reauth").classList.add("hidden"); setPhaseNote(null); const w = reauthWaiter; reauthWaiter = null; w && w.resolve(); }
+  const w = reauthWait; if (!w) return;
+  try { await GAuth.refresh(w.acc); reauthWait = null; $("reauth").classList.add("hidden"); if (job) job.note = null; w.resolve(); }
   catch (e) { toast(e.message); }
 };
 
-/* ===== Dropbox oturumu (PKCE) ===== */
-const dbx = {
-  access: null, refresh: null, exp: 0, email: null,
-  init() { const s = store.get("d_auth"); if (s) Object.assign(this, s); },
-  save() { store.set("d_auth", { access: this.access, refresh: this.refresh, exp: this.exp, email: this.email }); },
-  connected() { return !!this.refresh; },
-  async signIn() {
+/* Dropbox: PKCE + yenileme belirteci; birden fazla hesap. */
+const DAuth = {
+  async add() {
     const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
     const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
     sessionStorage.setItem("d_pkce", JSON.stringify({ verifier, state }));
     const p = new URLSearchParams({ client_id: CONFIG.DROPBOX_APP_KEY, response_type: "code", code_challenge: challenge, code_challenge_method: "S256", redirect_uri: REDIRECT_URI, token_access_type: "offline", state });
+    if (accounts.some(a => a.side === "dropbox")) p.set("force_reauthentication", "true");
     location.href = "https://www.dropbox.com/oauth2/authorize?" + p;
   },
   async handleRedirect() {
@@ -380,54 +513,59 @@ const dbx = {
     const r = await fetch("https://api.dropboxapi.com/oauth2/token", { method: "POST", body: new URLSearchParams({ code: q.get("code"), grant_type: "authorization_code", client_id: CONFIG.DROPBOX_APP_KEY, redirect_uri: REDIRECT_URI, code_verifier: saved.verifier }) });
     const j = await r.json();
     if (!r.ok) { toast("Dropbox girişi başarısız: " + (j.error_description || j.error || r.status)); return; }
-    this.access = j.access_token; this.refresh = j.refresh_token; this.exp = Date.now() + j.expires_in * 1000;
-    try { const a = await this.rpc("users/get_current_account", null); this.email = a.email; } catch { this.email = "Dropbox hesabı"; }
-    this.save(); toast("Dropbox bağlandı");
+    const tmp = { side: "dropbox", access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 };
+    let info = {};
+    try { info = await (await dbxCall(tmp, "api", "users/get_current_account", { json: null })).json(); } catch {}
+    const key = "d:" + (info.account_id || j.account_id || Date.now());
+    const existing = accByKey(key);
+    const acc = Object.assign(existing || { key }, tmp, { email: info.email || "Dropbox hesabı", name: (info.name && info.name.display_name) || "" });
+    if (!existing) accounts.push(acc);
+    // eski (sürüm 1) kaydı aynı e-postayla tekrar eklendiyse onu kaldır
+    accounts = accounts.filter(a => !(a.side === "dropbox" && a.key !== key && a.email === acc.email));
+    saveAccounts();
+    onAccountAdded(acc, existing ? "Dropbox hesabı yenilendi" : "Dropbox hesabı eklendi");
   },
-  async getToken(force) {
-    if (!force && this.access && this.exp > Date.now() + 60000) return this.access;
-    const r = await fetchRetry("https://api.dropboxapi.com/oauth2/token", { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: this.refresh, client_id: CONFIG.DROPBOX_APP_KEY }) });
+  async token(acc, force) {
+    if (!force && acc.access && acc.exp > Date.now() + 60000) return acc.access;
+    const r = await fetchRetry("https://api.dropboxapi.com/oauth2/token", { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: acc.refresh, client_id: CONFIG.DROPBOX_APP_KEY }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { if (r.status === 400 || r.status === 401) { this.signOut(); } throw new Error("Dropbox oturumu sona erdi. Dropbox'a yeniden bağlan."); }
-    this.access = j.access_token; this.exp = Date.now() + j.expires_in * 1000; this.save();
-    return this.access;
+    if (!r.ok) { if (r.status === 400 || r.status === 401) { acc.refresh = null; saveAccounts(); renderAll(); } throw new Error(`Dropbox oturumu (${acc.email}) sona erdi. Hesabı kaldırıp yeniden ekle.`); }
+    acc.access = j.access_token; acc.exp = Date.now() + j.expires_in * 1000;
+    if (acc.key) saveAccounts();
+    return acc.access;
   },
-  async call(host, path, { arg, body, rangeHeader, json } = {}) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const headers = { Authorization: "Bearer " + await this.getToken(attempt > 0) };
-      if (json !== undefined) { headers["Content-Type"] = "application/json"; }
-      if (arg !== undefined) headers["Dropbox-API-Arg"] = asciiJson(arg);
-      if (body !== undefined && json === undefined) headers["Content-Type"] = "application/octet-stream";
-      if (rangeHeader) headers.Range = rangeHeader;
-      const r = await fetchRetry(`https://${host}.dropboxapi.com/2/${path}`, { method: "POST", headers, body: json !== undefined ? (json === null ? "null" : JSON.stringify(json)) : body });
-      if (r.status === 401 && attempt === 0) continue;
-      if (!r.ok) {
-        const t = await r.text(); let msg = t;
-        try { const e = JSON.parse(t); msg = e.error_summary || e.error_description || t; } catch {}
-        const err = new Error("Dropbox hatası " + r.status + ": " + String(msg).slice(0, 200)); err.status = r.status; err.summary = msg; throw err;
-      }
-      return r;
-    }
-  },
-  async rpc(path, json) { const r = await this.call("api", path, { json }); const t = await r.text(); return t ? JSON.parse(t) : {}; },
-  async signOut() {
-    const tok = this.access;
-    this.access = this.refresh = this.email = null; this.exp = 0; store.set("d_auth", null); renderAccounts();
-    if (tok) fetch("https://api.dropboxapi.com/2/auth/token/revoke", { method: "POST", headers: { Authorization: "Bearer " + tok } }).catch(() => {});
-  },
+  revoke(acc) { if (acc.access) fetch("https://api.dropboxapi.com/2/auth/token/revoke", { method: "POST", headers: { Authorization: "Bearer " + acc.access } }).catch(() => {}); },
 };
-function b64url(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-/* Dropbox-API-Arg başlığı ASCII olmalı: Türkçe karakterleri \uXXXX olarak kodla. */
-function asciiJson(o) { return JSON.stringify(o).replace(/[\u007f-￿]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")); }
+async function dbxCall(acc, host, path, { arg, body, rangeHeader, json } = {}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const headers = { Authorization: "Bearer " + await DAuth.token(acc, attempt > 0) };
+    if (json !== undefined) headers["Content-Type"] = "application/json";
+    if (arg !== undefined) headers["Dropbox-API-Arg"] = asciiJson(arg);
+    if (body !== undefined && json === undefined) headers["Content-Type"] = "application/octet-stream";
+    if (rangeHeader) headers.Range = rangeHeader;
+    const r = await fetchRetry(`https://${host}.dropboxapi.com/2/${path}`, { method: "POST", headers, body: json !== undefined ? (json === null ? "null" : JSON.stringify(json)) : body });
+    if (r.status === 401 && attempt === 0) continue;
+    if (!r.ok) {
+      const t = await r.text(); let msg = t;
+      try { const e = JSON.parse(t); msg = e.error_summary || e.error_description || t; } catch {}
+      const err = new Error("Dropbox hatası " + r.status + ": " + String(msg).slice(0, 200)); err.status = r.status; err.summary = msg; throw err;
+    }
+    return r;
+  }
+}
 
-/* ===== Depolar ===== */
-const Drive = {
-  key: "drive", name: "Google Drive", rootId: "root", rootLabel: "Drive'ım",
-  async req(url, opts = {}) {
+/* ===== Depolar (hesap başına) ===== */
+function DriveStore(acc) {
+  const api = "https://www.googleapis.com/drive/v3";
+  async function token() {
+    if (acc.token && acc.exp > Date.now() + 60000) return acc.token;
+    if (job && job.running) { await askReauth(acc); return acc.token; }
+    throw new Error(`${acc.email} için Google oturumu sona erdi. Hesaba dokunup yeniden giriş yap.`);
+  }
+  async function req(url, opts = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const tok = await google_.getToken();
-      const r = await fetchRetry(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: "Bearer " + tok } });
-      if (r.status === 401 && attempt === 0) { google_.exp = 0; continue; }
+      const r = await fetchRetry(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: "Bearer " + await token() } });
+      if (r.status === 401 && attempt === 0) { acc.exp = 0; continue; }
       if (!r.ok && r.status !== 308) {
         const t = await r.text(); let msg = t;
         try { msg = JSON.parse(t).error.message; } catch {}
@@ -435,186 +573,273 @@ const Drive = {
       }
       return r;
     }
-  },
-  async list(folderId) {
-    const items = []; let pageToken = null;
-    do {
-      const p = new URLSearchParams({ q: `'${folderId}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size)", pageSize: "1000", orderBy: "folder,name" });
-      if (pageToken) p.set("pageToken", pageToken);
-      const j = await (await this.req("https://www.googleapis.com/drive/v3/files?" + p)).json();
-      for (const f of j.files || []) items.push({ id: f.id, name: f.name, isFolder: f.mimeType === FOLDER_MIME, size: Number(f.size || 0), mime: f.mimeType });
-      pageToken = j.nextPageToken;
-    } while (pageToken);
-    return items;
-  },
-  /* Kaynak okuyucu: {name, size, read(start,end)} */
-  async opener(item) {
-    if (item.mime && item.mime.startsWith("application/vnd.google-apps.")) {
-      const ex = EXPORTS[item.mime];
-      if (!ex) throw new SkipError("Bu Google dosya türü dışa aktarılamıyor (" + item.mime.split(".").pop() + ")");
-      const r = await this.req(`https://www.googleapis.com/drive/v3/files/${item.id}/export?mimeType=${encodeURIComponent(ex[0])}`);
-      const blob = await r.blob();
-      const name = item.name.toLowerCase().endsWith(ex[1]) ? item.name : item.name + ex[1];
-      return { name, size: blob.size, read: (s, e) => Promise.resolve(blob.slice(s, e)) };
-    }
-    return {
-      name: item.name, size: item.size,
-      read: async (s, e) => (await this.req(`https://www.googleapis.com/drive/v3/files/${item.id}?alt=media`, { headers: { Range: `bytes=${s}-${e - 1}` } })).blob(),
-    };
-  },
-  async upload(parentId, src, onChunk) {
-    const meta = JSON.stringify({ name: src.name, parents: [parentId] });
-    const start = await this.req("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable", {
-      method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Length": String(src.size) }, body: meta,
-    });
-    const loc = start.headers.get("Location");
-    if (!loc) throw new Error("Drive yükleme adresi alınamadı");
-    if (src.size === 0) { await this.req(loc, { method: "PUT", body: new Blob([]) }); return; }
-    for (let off = 0; off < src.size; off += CHUNK) {
-      const end = Math.min(off + CHUNK, src.size);
-      const data = await src.read(off, end);
-      if (data.size !== end - off) throw new Error("Kaynaktan eksik veri geldi");
-      onChunk("down", data.size);
-      await this.req(loc, { method: "PUT", headers: { "Content-Range": `bytes ${off}-${end - 1}/${src.size}` }, body: data });
-      onChunk("up", data.size);
-    }
-  },
-  async createFolder(parentId, name) {
-    const escd = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    const p = new URLSearchParams({ q: `'${parentId}' in parents and name='${escd}' and mimeType='${FOLDER_MIME}' and trashed=false`, fields: "files(id)" });
-    const ex = await (await this.req("https://www.googleapis.com/drive/v3/files?" + p)).json();
-    if (ex.files && ex.files.length) return ex.files[0].id;
-    const r = await this.req("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] }) });
-    return (await r.json()).id;
-  },
-};
-
-const Dropbox = {
-  key: "dropbox", name: "Dropbox", rootId: "", rootLabel: "Dropbox",
-  async list(path) {
-    const items = [];
-    let j = await dbx.rpc("files/list_folder", { path, limit: 2000 });
-    for (;;) {
-      for (const m of j.entries) {
-        if (m[".tag"] === "folder") items.push({ id: m.path_display, name: m.name, isFolder: true, size: 0 });
-        else if (m[".tag"] === "file") items.push({ id: m.path_display, name: m.name, isFolder: false, size: m.size });
+  }
+  return {
+    acc, side: "drive", name: "Google Drive", rootId: "root", rootLabel: "Drive'ım",
+    async list(folderId) {
+      const items = []; let pageToken = null;
+      do {
+        const p = new URLSearchParams({ q: `'${folderId}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size)", pageSize: "1000", orderBy: "folder,name" });
+        if (pageToken) p.set("pageToken", pageToken);
+        const j = await (await req(api + "/files?" + p)).json();
+        for (const f of j.files || []) items.push({ id: f.id, name: f.name, isFolder: f.mimeType === FOLDER_MIME, size: Number(f.size || 0), mime: f.mimeType });
+        pageToken = j.nextPageToken;
+      } while (pageToken);
+      return items;
+    },
+    async opener(item) {
+      if (item.mime && item.mime.startsWith("application/vnd.google-apps.")) {
+        const ex = EXPORTS[item.mime];
+        if (!ex) throw new SkipError("Bu Google dosya türü dışa aktarılamıyor (" + item.mime.split(".").pop() + ")");
+        const blob = await (await req(`${api}/files/${item.id}/export?mimeType=${encodeURIComponent(ex[0])}`)).blob();
+        const name = item.name.toLowerCase().endsWith(ex[1]) ? item.name : item.name + ex[1];
+        return { name, size: blob.size, read: (s, e) => Promise.resolve(blob.slice(s, e)), nativeMime: item.mime, baseName: item.name };
       }
-      if (!j.has_more) break;
-      j = await dbx.rpc("files/list_folder/continue", { cursor: j.cursor });
-    }
-    items.sort((a, b) => (b.isFolder - a.isFolder) || a.name.localeCompare(b.name, "tr"));
-    return items;
-  },
-  async opener(item) {
-    let whole = null;
-    return {
-      name: item.name, size: item.size,
-      read: async (s, e) => {
-        if (whole) return whole.slice(s, e);
-        const r = await dbx.call("content", "files/download", { arg: { path: item.id }, rangeHeader: `bytes=${s}-${e - 1}` });
-        const b = await r.blob();
-        if (r.status === 200 && b.size === item.size && (s > 0 || e < item.size)) { whole = b; return b.slice(s, e); }
-        return b;
-      },
-    };
-  },
-  childPath(parent, name) { return (parent && parent !== "/" ? parent.replace(/\/$/, "") : "") + "/" + name; },
-  async upload(parentId, src, onChunk) {
-    const path = this.childPath(parentId, src.name);
-    const commit = { path, mode: "add", autorename: true, mute: true };
-    if (src.size <= CHUNK) {
-      const data = await src.read(0, src.size); onChunk("down", data.size);
-      await dbx.call("content", "files/upload", { arg: commit, body: data }); onChunk("up", data.size);
-      return;
-    }
-    let off = 0, sid = null;
-    while (off < src.size) {
-      const end = Math.min(off + CHUNK, src.size);
-      const data = await src.read(off, end);
-      if (data.size !== end - off) throw new Error("Kaynaktan eksik veri geldi");
-      onChunk("down", data.size);
-      if (sid === null) {
-        const r = await dbx.call("content", "files/upload_session/start", { arg: { close: false }, body: data });
-        sid = (await r.json()).session_id;
-      } else if (end < src.size) {
-        await dbx.call("content", "files/upload_session/append_v2", { arg: { cursor: { session_id: sid, offset: off }, close: false }, body: data });
-      } else {
-        await dbx.call("content", "files/upload_session/finish", { arg: { cursor: { session_id: sid, offset: off }, commit }, body: data });
+      return { name: item.name, size: item.size, read: async (s, e) => (await req(`${api}/files/${item.id}?alt=media`, { headers: { Range: `bytes=${s}-${e - 1}` } })).blob() };
+    },
+    async upload(parentId, src, onChunk) {
+      const native = src.nativeMime && REIMPORT.has(src.nativeMime);
+      const meta = native ? { name: src.baseName, mimeType: src.nativeMime, parents: [parentId] } : { name: src.name, parents: [parentId] };
+      const start = await req("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable", {
+        method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Length": String(src.size) }, body: JSON.stringify(meta),
+      });
+      const loc = start.headers.get("Location");
+      if (!loc) throw new Error("Drive yükleme adresi alınamadı");
+      if (src.size === 0) { await req(loc, { method: "PUT", body: new Blob([]) }); return; }
+      for (let off = 0; off < src.size; off += CHUNK) {
+        const end = Math.min(off + CHUNK, src.size);
+        const data = await src.read(off, end);
+        if (data.size !== end - off) throw new Error("Kaynaktan eksik veri geldi");
+        onChunk("down", data.size);
+        await req(loc, { method: "PUT", headers: { "Content-Range": `bytes ${off}-${end - 1}/${src.size}` }, body: data });
+        onChunk("up", data.size);
       }
-      onChunk("up", data.size);
-      off = end;
-    }
-  },
-  async createFolder(parentId, name) {
-    const path = this.childPath(parentId, name);
-    try { const j = await dbx.rpc("files/create_folder_v2", { path, autorename: false }); return j.metadata.path_display || path; }
-    catch (e) { if (e.status === 409 && String(e.summary).includes("conflict")) return path; throw e; }
-  },
-};
-const SIDES = { drive: Drive, dropbox: Dropbox };
+    },
+    async createFolder(parentId, name) {
+      const escd = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const p = new URLSearchParams({ q: `'${parentId}' in parents and name='${escd}' and mimeType='${FOLDER_MIME}' and trashed=false`, fields: "files(id)" });
+      const ex = await (await req(api + "/files?" + p)).json();
+      if (ex.files && ex.files.length) return ex.files[0].id;
+      const r = await req(api + "/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] }) });
+      return (await r.json()).id;
+    },
+  };
+}
 
-/* ===== Durum ===== */
-const state = {
-  source: store.get("source") || "drive",
-  selected: new Map(), // id -> item
-  dest: null, // {id, label}
-};
-const srcStore = () => SIDES[state.source];
-const dstStore = () => SIDES[state.source === "drive" ? "dropbox" : "drive"];
-const isConnected = k => k === "drive" ? google_.valid() : dbx.connected();
+function DropboxStore(acc) {
+  const call = (host, path, o) => dbxCall(acc, host, path, o);
+  const rpc = async (path, json) => { const t = await (await call("api", path, { json })).text(); return t ? JSON.parse(t) : {}; };
+  const childPath = (parent, name) => (parent && parent !== "/" ? parent.replace(/\/$/, "") : "") + "/" + name;
+  return {
+    acc, side: "dropbox", name: "Dropbox", rootId: "", rootLabel: "Dropbox",
+    async list(path) {
+      const items = [];
+      let j = await rpc("files/list_folder", { path, limit: 2000 });
+      for (;;) {
+        for (const m of j.entries) {
+          if (m[".tag"] === "folder") items.push({ id: m.path_display, name: m.name, isFolder: true, size: 0 });
+          else if (m[".tag"] === "file") items.push({ id: m.path_display, name: m.name, isFolder: false, size: m.size });
+        }
+        if (!j.has_more) break;
+        j = await rpc("files/list_folder/continue", { cursor: j.cursor });
+      }
+      items.sort((a, b) => (b.isFolder - a.isFolder) || a.name.localeCompare(b.name, "tr"));
+      return items;
+    },
+    async opener(item) {
+      let whole = null;
+      return {
+        name: item.name, size: item.size,
+        read: async (s, e) => {
+          if (whole) return whole.slice(s, e);
+          const r = await call("content", "files/download", { arg: { path: item.id }, rangeHeader: `bytes=${s}-${e - 1}` });
+          const b = await r.blob();
+          if (r.status === 200 && b.size === item.size && (s > 0 || e < item.size)) { whole = b; return b.slice(s, e); }
+          return b;
+        },
+      };
+    },
+    async upload(parentId, src, onChunk) {
+      const commit = { path: childPath(parentId, src.name), mode: "add", autorename: true, mute: true };
+      if (src.size <= CHUNK) {
+        const data = await src.read(0, src.size); onChunk("down", data.size);
+        await call("content", "files/upload", { arg: commit, body: data }); onChunk("up", data.size);
+        return;
+      }
+      let off = 0, sid = null;
+      while (off < src.size) {
+        const end = Math.min(off + CHUNK, src.size);
+        const data = await src.read(off, end);
+        if (data.size !== end - off) throw new Error("Kaynaktan eksik veri geldi");
+        onChunk("down", data.size);
+        if (sid === null) sid = (await (await call("content", "files/upload_session/start", { arg: { close: false }, body: data })).json()).session_id;
+        else if (end < src.size) await call("content", "files/upload_session/append_v2", { arg: { cursor: { session_id: sid, offset: off }, close: false }, body: data });
+        else await call("content", "files/upload_session/finish", { arg: { cursor: { session_id: sid, offset: off }, commit }, body: data });
+        onChunk("up", data.size);
+        off = end;
+      }
+    },
+    async createFolder(parentId, name) {
+      const path = childPath(parentId, name);
+      try { const j = await rpc("files/create_folder_v2", { path, autorename: false }); return j.metadata.path_display || path; }
+      catch (e) { if (e.status === 409 && String(e.summary).includes("conflict")) return path; throw e; }
+    },
+  };
+}
+const storeFor = acc => acc.side === "drive" ? DriveStore(acc) : DropboxStore(acc);
 
-function renderAccounts() {
-  const gOk = google_.valid(), dOk = dbx.connected();
-  $("gSub").textContent = gOk ? google_.email : (!google_.configured() ? "Kurulum bekleniyor" : google_.email ? "Oturum süresi doldu" : "Bağlı değil");
-  $("gSub").className = "sub" + (gOk ? " ok" : "");
-  $("gBtn").textContent = gOk ? "Çıkış" : "Bağlan"; $("gBtn").className = gOk ? "btn ghost" : "btn";
-  $("gBtn").disabled = !google_.configured();
-  $("dSub").textContent = dOk ? dbx.email : "Bağlı değil";
-  $("dSub").className = "sub" + (dOk ? " ok" : "");
-  $("dBtn").textContent = dOk ? "Çıkış" : "Bağlan"; $("dBtn").className = dOk ? "btn ghost" : "btn";
-  renderSetup();
+/* ===== Seçim durumu ===== */
+const sel = { src: store.get("sel_src"), dst: store.get("sel_dst"), items: new Map(), dest: null };
+function ensureSelection() {
+  if (!accByKey(sel.src)) sel.src = null;
+  if (!accByKey(sel.dst)) sel.dst = null;
+  if (!sel.src && accounts.length) sel.src = (accounts.find(a => a.key !== sel.dst) || accounts[0]).key;
+  if (!sel.dst && accounts.length > 1) {
+    const s = accByKey(sel.src);
+    sel.dst = (accounts.find(a => a.key !== sel.src && a.side !== s.side) || accounts.find(a => a.key !== sel.src)).key;
+  }
+  store.set("sel_src", sel.src); store.set("sel_dst", sel.dst);
+}
+function setRole(role, key) {
+  if (role === "src") { if (sel.dst === key) sel.dst = sel.src; if (sel.src !== key) { sel.src = key; sel.items.clear(); } }
+  else { if (sel.src === key) { sel.src = sel.dst; sel.items.clear(); } if (sel.dst !== key) { sel.dst = key; sel.dest = null; } }
+  ensureSelection(); renderAll();
+}
+
+/* ===== Çizim ===== */
+function greeting() {
+  const h = new Date().getHours();
+  return h >= 5 && h < 12 ? "Günaydın ☀️" : h >= 12 && h < 18 ? "İyi günler 👋" : h >= 18 && h < 23 ? "İyi akşamlar 🌆" : "İyi geceler 🌙";
+}
+function renderAll() { ensureSelection(); renderStrip(); renderSetup(); renderDashboard(); }
+
+function renderStrip() {
+  $("accCount").textContent = accounts.length ? accounts.length + " hesap" : "";
+  const chips = accounts.map(a => {
+    const isS = a.key === sel.src, isD = a.key === sel.dst;
+    const tag = isS && isD ? '<span class="tag b">KAYNAK+HEDEF</span>' : isS ? '<span class="tag">KAYNAK</span>' : isD ? '<span class="tag d">HEDEF</span>' : '<span class="tag none">-</span>';
+    return `<button class="chip${isS ? " src" : ""}${isD ? " dst" : ""}" data-acc="${esc(a.key)}" title="${esc(a.email)}">${avatarHtml(a)}<span class="lbl">${esc(shortName(a))}</span>${tag}</button>`;
+  });
+  chips.push(`<button class="chip add" id="addAcc"><span class="av">+</span><span class="lbl">Hesap ekle</span><span class="tag none">-</span></button>`);
+  $("strip").innerHTML = chips.join("");
+}
+$("strip").onclick = e => {
+  if (e.target.closest("#addAcc")) return showAccountSheet(null);
+  const c = e.target.closest("[data-acc]"); if (c) showAccountMenu(accByKey(c.dataset.acc));
+};
+
+function podHtml(role, a) {
+  if (!a) return `<span class="role">${role}</span><span class="who"><span class="lg" style="color:var(--cyan);font-size:22px">+</span><div><span class="svc">Hesap seç</span><span class="acc">Dokun ve ekle</span></div></span>`;
+  return `<span class="role">${role}</span><span class="who"><span class="lg">${ICONS[a.side]}</span><div><span class="svc">${SIDE_LABEL[a.side]}</span><span class="acc">${esc(a.email)}</span></div></span>`;
 }
 function renderSetup() {
-  const s = srcStore(), d = dstStore();
-  $("srcIc").innerHTML = ICONS[s.key]; $("srcName").textContent = s.name;
-  $("dstIc").innerHTML = ICONS[d.key]; $("dstName").textContent = d.name;
-  const n = state.selected.size;
-  const names = [...state.selected.values()].map(i => i.name);
-  $("srcSel").textContent = n ? `${n} öğe: ${names.slice(0, 3).join(", ")}${n > 3 ? "…" : ""}` : "Henüz seçilmedi";
-  $("n1").className = "num" + (n ? " done" : ""); $("n1").innerHTML = n ? ICONS.check : "1";
-  $("dstSel").textContent = state.dest ? state.dest.label : d.rootLabel + " (ana klasör)";
-  $("n2").className = "num" + (state.dest ? " done" : ""); $("n2").innerHTML = state.dest ? ICONS.check : "2";
-  const both = isConnected("drive") && isConnected("dropbox");
-  $("start").disabled = !(both && n);
-  $("hint").textContent = !google_.configured() ? "Google Drive bağlantısı için kurulum adımı tamamlanmadı."
-    : !both ? "Başlamak için iki hesabı da bağla." : !n ? "Kopyalanacak dosya veya klasörleri seç." : "Hazır. Klasörler alt klasörleriyle birlikte kopyalanır.";
+  const s = accByKey(sel.src), d = accByKey(sel.dst);
+  $("podS").innerHTML = podHtml("KAYNAK", s); $("podD").innerHTML = podHtml("HEDEF", d);
+  $("swap").disabled = !(s && d) || !!(job && job.running);
+  const n = sel.items.size, names = [...sel.items.values()].map(i => i.name);
+  $("srcSel").textContent = n ? `${n} öğe: ${names.slice(0, 3).join(", ")}${n > 3 ? "…" : ""}` : "Dosya veya klasör seç";
+  $("dstSel").textContent = d ? (sel.dest ? sel.dest.label : (d.side === "drive" ? "Drive'ım" : "Dropbox") + " (ana klasör)") : "Klasör seç";
+  $("pickSrc").disabled = !s; $("pickDst").disabled = !d;
+  const busy = job && job.running;
+  $("start").disabled = !(s && d && n) || busy;
+  $("start").textContent = busy ? "Aktarım sürüyor…" : !(s && d) ? "Önce hesap ekle" : !n ? "Kopyalanacakları seç" : `Aktarımı başlat (${n} öğe)`;
+  $("hint").textContent = !accounts.length ? "Başlamak için Hesaplarım bölümünden Google Drive ve Dropbox hesaplarını ekle."
+    : !(s && d) ? "İkinci bir hesap ekle: kaynak ve hedef farklı hesaplar olmalı."
+    : `Her yöne kopyalayabilirsin: Drive → Dropbox, Dropbox → Drive, hatta Drive → Drive. Hesaplara dokunarak kaynak ve hedefi değiştir.`;
 }
 
-$("gBtn").onclick = async () => {
-  if (google_.valid()) { google_.signOut(); return; }
-  try { await google_.signIn(); toast("Google Drive bağlandı"); } catch (e) { toast(e.message); }
-};
-$("dBtn").onclick = () => dbx.connected() ? dbx.signOut() : dbx.signIn();
+/* ===== Hesap pencereleri ===== */
+function openMenu(title, html) { $("menuTitle").textContent = title; $("menuBody").innerHTML = html; $("menu").classList.remove("hidden"); }
+function closeMenu() { $("menu").classList.add("hidden"); }
+$("menu").addEventListener("click", e => { if (e.target === $("menu") || e.target.closest("[data-close]")) closeMenu(); });
+
+function showAccountSheet(role) {
+  const title = role === "src" ? "Kaynak hesabı seç" : role === "dst" ? "Hedef hesabı seç" : "Hesap ekle";
+  const intro = role ? "Hesaplar arasında her yöne kopyalayabilirsin: Drive → Dropbox, Dropbox → Drive, hatta Drive → Drive."
+    : "Aynı servisten birden fazla hesap ekleyebilirsin. Her hesap ayrı kaynak veya hedef olabilir.";
+  let html = `<p>${intro}</p>`;
+  if (role) html += accounts.map(a => `<button class="arow" data-pick="${esc(a.key)}">${avatarHtml(a)}<span class="tx"><div>${esc(a.name || shortName(a))} • ${SIDE_LABEL[a.side]}</div><span>${esc(a.email)}</span></span></button>`).join("") + (accounts.length ? '<div class="sep"></div>' : "");
+  for (const side of ["drive", "dropbox"]) {
+    const k = accounts.filter(a => a.side === side).length;
+    html += `<button class="arow" data-add="${side}"><span class="av" style="background:transparent;border-style:dashed;color:var(--cyan)">+<span class="badge">${ICONS[side].replace(/width="22" height="22"/, 'width="14" height="14"')}</span></span><span class="tx"><div>${SIDE_LABEL[side]} hesabı ekle</div><span>${k ? k + " hesap bağlı • bir tane daha ekle" : "Henüz bağlı değil"}</span></span></button>`;
+  }
+  openMenu(title, html);
+  $("menuBody").onclick = async e => {
+    const p = e.target.closest("[data-pick]");
+    if (p) { closeMenu(); setRole(role, p.dataset.pick); return; }
+    const a = e.target.closest("[data-add]"); if (!a) return;
+    if (a.dataset.add === "dropbox") {
+      if (role) sessionStorage.setItem("pending_role", role);
+      if (accounts.some(x => x.side === "dropbox")) toast("Dropbox ekranında yeni hesapla giriş yap. Eski hesap görünürse önce çıkış yap.");
+      setTimeout(() => DAuth.add(), accounts.some(x => x.side === "dropbox") ? 1200 : 0);
+      return;
+    }
+    try { const acc = await GAuth.add(); closeMenu(); onAccountAdded(acc, "Google Drive hesabı eklendi", role); }
+    catch (err) { toast(err.message); }
+  };
+}
+function onAccountAdded(acc, msg, role) {
+  role = role || sessionStorage.getItem("pending_role"); sessionStorage.removeItem("pending_role");
+  if (role) setRole(role, acc.key);
+  else if (!sel.src) setRole("src", acc.key);
+  else if (!sel.dst && acc.key !== sel.src) setRole("dst", acc.key);
+  renderAll(); toast(msg);
+}
+function showAccountMenu(a) {
+  if (!a) return;
+  const busy = job && job.running;
+  let html = `<div class="arow" style="cursor:default">${avatarHtml(a)}<span class="tx"><div>${esc(a.name || shortName(a))}</div><span>${esc(a.email)} • ${SIDE_LABEL[a.side]}</span></span></div><div class="sep"></div>`;
+  if (!accValid(a)) html += `<button class="arow" data-act="relogin"><span class="tx"><div style="color:var(--warn)">Yeniden giriş yap</div><span>${a.side === "drive" ? "Google oturumu 1 saatte bir yenilenir" : "Dropbox oturumu sona ermiş"}</span></span></button>`;
+  if (!busy) html += `<button class="arow" data-act="src"><span class="tx"><div>Kaynak olarak kullan</div><span>Dosyalar bu hesaptan kopyalanır</span></span></button>
+    <button class="arow" data-act="dst"><span class="tx"><div>Hedef olarak kullan</div><span>Dosyalar bu hesaba kopyalanır</span></span></button>
+    <button class="arow red" data-act="remove"><span class="tx"><div>Hesabı kaldır</div><span>Bu tarayıcıdaki bağlantı silinir; dosyalarına dokunulmaz</span></span></button>`;
+  openMenu("Hesap", html);
+  $("menuBody").onclick = async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act;
+    if (act === "src" || act === "dst") { closeMenu(); setRole(act, a.key); return; }
+    if (act === "relogin") {
+      if (a.side === "drive") { try { await GAuth.refresh(a); closeMenu(); toast("Google oturumu yenilendi"); } catch (err) { toast(err.message); } }
+      else DAuth.add();
+      return;
+    }
+    if (act === "remove") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.querySelector("div").textContent = "Kaldırmak için tekrar dokun"; return; }
+      (a.side === "drive" ? GAuth : DAuth).revoke(a);
+      accounts = accounts.filter(x => x.key !== a.key); saveAccounts();
+      if (sel.src === a.key) { sel.src = null; sel.items.clear(); }
+      if (sel.dst === a.key) { sel.dst = null; sel.dest = null; }
+      closeMenu(); renderAll(); toast("Hesap kaldırıldı");
+    }
+  };
+}
+$("podS").onclick = () => { if (!(job && job.running)) showAccountSheet("src"); };
+$("podD").onclick = () => { if (!(job && job.running)) showAccountSheet("dst"); };
 $("swap").onclick = () => {
-  state.source = state.source === "drive" ? "dropbox" : "drive"; store.set("source", state.source);
-  state.selected.clear(); state.dest = null; renderSetup();
+  [sel.src, sel.dst] = [sel.dst, sel.src]; sel.items.clear(); sel.dest = null;
+  store.set("sel_src", sel.src); store.set("sel_dst", sel.dst); renderAll();
 };
-$("pickSrc").onclick = () => { if (!isConnected(srcStore().key)) return toast(srcStore().name + " hesabını bağla."); openBrowser("source"); };
-$("pickDst").onclick = () => { if (!isConnected(dstStore().key)) return toast(dstStore().name + " hesabını bağla."); openBrowser("dest"); };
+
+/* Google hesabının oturumu dolduysa tıklama anında yenile (açılır pencere engellenmesin). */
+async function ensureFresh(acc) {
+  if (acc.side === "drive" && !(acc.token && acc.exp > Date.now() + 15 * 60000)) await GAuth.refresh(acc);
+}
+$("pickSrc").onclick = async () => { const a = accByKey(sel.src); try { await ensureFresh(a); openBrowser("source", a); } catch (e) { toast(e.message); } };
+$("pickDst").onclick = async () => { const a = accByKey(sel.dst); try { await ensureFresh(a); openBrowser("dest", a); } catch (e) { toast(e.message); } };
 
 /* ===== Gezgin ===== */
 const nav = { mode: null, store: null, stack: [], items: [], seq: 0 };
-function openBrowser(mode) {
-  nav.mode = mode; nav.store = mode === "source" ? srcStore() : dstStore();
+function openBrowser(mode, acc) {
+  nav.mode = mode; nav.store = storeFor(acc);
   nav.stack = [{ id: nav.store.rootId, name: nav.store.rootLabel }];
-  $("mTitle").textContent = mode === "source" ? nav.store.name + ": kopyalanacakları seç" : nav.store.name + ": hedef klasör";
+  $("mTitle").textContent = (mode === "source" ? "Kopyalanacakları seç · " : "Hedef klasör · ") + shortName(acc);
   $("mAll").classList.toggle("hidden", mode !== "source");
   $("modal").classList.remove("hidden");
   loadFolder();
 }
 function closeBrowser() { $("modal").classList.add("hidden"); renderSetup(); }
 async function loadFolder() {
-  const seq = ++nav.seq; const cur = nav.stack[nav.stack.length - 1];
+  const seq = ++nav.seq, cur = nav.stack[nav.stack.length - 1];
   renderCrumbs(); updateFooter();
   $("list").innerHTML = '<div class="loading"><div class="spin"></div>Yükleniyor…</div>';
   try {
@@ -624,23 +849,25 @@ async function loadFolder() {
     nav.items = items; renderList();
   } catch (e) {
     if (seq !== nav.seq) return;
-    $("list").innerHTML = `<div class="empty">Klasör açılamadı.<br><small>${esc(e.message)}</small></div>`;
+    $("list").innerHTML = `<div class="loading">Klasör açılamadı.<br><small>${esc(e.message)}</small></div>`;
   }
 }
 function fileIcon(it) {
-  if (it.isFolder) return `<div class="fi" style="background:#FEF7E0">${ICONS.folder}</div>`;
-  if (it.mime && EXPORTS[it.mime]) return `<div class="fi" style="background:#E8F0FE;color:#1A73E8">${ICONS.file}</div>`;
+  if (it.isFolder) return `<div class="fi" style="background:rgba(251,191,36,.12)">${ICONS.folder}</div>`;
+  if (it.mime && EXPORTS[it.mime]) return `<div class="fi" style="background:rgba(59,130,246,.18);color:#60A5FA">${ICONS.file}</div>`;
   for (const [re, bg, fg] of FILE_COLORS) if (re.test(it.name)) return `<div class="fi" style="background:${bg};color:${fg}">${ICONS.file}</div>`;
-  return `<div class="fi" style="background:var(--hover);color:var(--muted)">${ICONS.file}</div>`;
+  return `<div class="fi" style="background:rgba(255,255,255,.06);color:var(--lo)">${ICONS.file}</div>`;
 }
 function renderList() {
-  if (!nav.items.length) { $("list").innerHTML = `<div class="empty">${nav.mode === "dest" ? "Bu klasörde alt klasör yok." : "Bu klasör boş."}</div>`; return; }
-  const src = nav.mode === "source";
+  if (!nav.items.length) { $("list").innerHTML = `<div class="loading">${nav.mode === "dest" ? "Bu klasörde alt klasör yok." : "Bu klasör boş."}</div>`; return; }
+  const src = nav.mode === "source", toDrive = accByKey(sel.dst) && accByKey(sel.dst).side === "drive";
   $("list").innerHTML = nav.items.map((it, i) => {
-    const sel = src && state.selected.has(it.id);
-    const sub = it.isFolder ? "Klasör" : it.mime && EXPORTS[it.mime] ? "Google dosyası → " + EXPORTS[it.mime][1] : it.mime && it.mime.startsWith("application/vnd.google-apps.") ? "Aktarılamaz" : fmtSize(it.size);
-    return `<div class="row${sel ? " sel" : ""}" data-i="${i}">
-      ${src ? `<span class="cb">${sel ? ICONS.check : ""}</span>` : ""}
+    const on = src && sel.items.has(it.id);
+    const sub = it.isFolder ? "Klasör"
+      : it.mime && EXPORTS[it.mime] ? (toDrive && REIMPORT.has(it.mime) ? "Google dosyası" : "Google dosyası → " + EXPORTS[it.mime][1])
+      : it.mime && it.mime.startsWith("application/vnd.google-apps.") ? "Aktarılamaz" : fmtSize(it.size);
+    return `<div class="row${on ? " sel" : ""}" data-i="${i}">
+      ${src ? `<span class="cb">${on ? ICONS.check : ""}</span>` : ""}
       ${fileIcon(it)}
       <div class="nm"><div>${esc(it.name)}</div><small>${sub}</small></div>
       ${it.isFolder ? `<button class="open" data-open="${i}" title="Klasörü aç">${ICONS.chev}</button>` : ""}
@@ -653,7 +880,7 @@ $("list").onclick = e => {
   const row = e.target.closest(".row"); if (!row) return;
   const it = nav.items[row.dataset.i];
   if (nav.mode === "dest") { nav.stack.push({ id: it.id, name: it.name }); loadFolder(); return; }
-  if (state.selected.has(it.id)) state.selected.delete(it.id); else state.selected.set(it.id, it);
+  if (sel.items.has(it.id)) sel.items.delete(it.id); else sel.items.set(it.id, it);
   renderList(); updateFooter();
 };
 function renderCrumbs() {
@@ -664,13 +891,13 @@ $("crumbs").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) ret
 $("mBack").onclick = () => { if (nav.stack.length > 1) { nav.stack.pop(); loadFolder(); } else closeBrowser(); };
 $("mClose").onclick = closeBrowser;
 $("mAll").onclick = () => {
-  const all = nav.items.length && nav.items.every(i => state.selected.has(i.id));
-  nav.items.forEach(i => all ? state.selected.delete(i.id) : state.selected.set(i.id, i));
+  const all = nav.items.length && nav.items.every(i => sel.items.has(i.id));
+  nav.items.forEach(i => all ? sel.items.delete(i.id) : sel.items.set(i.id, i));
   renderList(); updateFooter();
 };
 function updateFooter() {
   if (nav.mode === "source") {
-    const n = state.selected.size;
+    const n = sel.items.size;
     $("mInfo").textContent = n ? `${n} öğe seçildi` : "Dosya veya klasörlere dokunarak seç";
     $("mOk").textContent = "Devam"; $("mOk").disabled = !n;
   } else {
@@ -678,90 +905,150 @@ function updateFooter() {
     $("mOk").textContent = "Bu klasörü seç"; $("mOk").disabled = false;
   }
 }
-$("mOk").onclick = () => {
+$("mOk").onclick = async () => {
   if (nav.mode === "source") {
     closeBrowser();
-    if (!state.dest && isConnected(dstStore().key)) openBrowser("dest");
+    if (!sel.dest) $("pickDst").click();
     return;
   }
   const cur = nav.stack[nav.stack.length - 1];
-  state.dest = { id: cur.id, label: nav.stack.map(c => c.name).join(" / ") };
+  sel.dest = { id: cur.id, label: nav.stack.map(c => c.name).join(" / ") };
   closeBrowser();
 };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").classList.contains("hidden")) closeBrowser(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("modal").classList.contains("hidden")) closeBrowser(); else closeMenu();
+});
+
+/* ===== Geçmiş ve panel ===== */
+let history_ = store.get("history_v2") || [];
+let histAll = false;
+function renderDashboard() {
+  const t = history_.length, f = history_.reduce((s, h) => s + h.files, 0), d = history_.reduce((s, h) => s + h.bytes, 0);
+  countUp($("stT"), t, v => v.toLocaleString("tr-TR"));
+  countUp($("stF"), f, v => v.toLocaleString("tr-TR"));
+  countUp($("stD"), d, fmtSize);
+  const ok = history_.filter(h => h.status === "ok").length, rate = t ? Math.round(ok * 100 / t) : 0;
+  $("succTxt").textContent = t ? "%" + rate : "—";
+  $("succBar").style.width = (t ? rate : 0) + "%";
+  const list = histAll ? history_ : history_.slice(0, 4);
+  $("histAll").classList.toggle("hidden", history_.length <= 4);
+  $("histAll").textContent = histAll ? "Daha az göster" : "Tümünü gör";
+  $("hist").innerHTML = list.length ? list.map(h => {
+    const icon = h.status === "ok" ? "✓" : h.status === "warn" ? "!" : "✕";
+    const when = new Date(h.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return `<div class="hrow"><span class="st ${h.status}">${icon}</span><span class="tx"><div>${esc(h.title)}</div><span>${when} · ${h.files} dosya · ${fmtSize(h.bytes)}${h.errors ? ` · ${h.errors} hata` : ""}${h.status === "err" && h.cancelled ? " · iptal" : ""}</span></span></div>`;
+  }).join("") : '<div class="empty">Henüz aktarım yok. İlk aktarımın burada görünecek.</div>';
+}
+$("histAll").onclick = () => { histAll = !histAll; renderDashboard(); };
+$("histBtn").onclick = () => { histAll = true; renderDashboard(); $("hist").scrollIntoView({ behavior: "smooth", block: "center" }); };
+const counters = new WeakMap();
+function countUp(el, target, fmt) {
+  const from = counters.get(el) || 0; counters.set(el, target);
+  if (from === target || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(target); return; }
+  const t0 = performance.now(), dur = 900;
+  (function step(now) {
+    const f = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - f, 3);
+    el.textContent = fmt(Math.round(from + (target - from) * e));
+    if (f < 1) requestAnimationFrame(step);
+  })(t0);
+}
 
 /* ===== Aktarım ===== */
-let job = null;
-function setPhaseNote(t) { if (job) { job.note = t; paint(true); } }
-function logLine(cls, text) {
-  const l = $("log"); l.classList.remove("hidden");
-  const d = document.createElement("div"); d.className = cls; d.textContent = text; l.appendChild(d);
-}
 let lastPaint = 0;
+function logLine(cls, text) {
+  $("logBox").classList.remove("hidden");
+  const d = document.createElement("div"); d.className = cls; d.textContent = text; $("log").appendChild(d);
+  $("logTitle").textContent = `SORUNLAR · ${job.errors} hata, ${job.skipped} atlandı`;
+}
 function paint(force) {
   const now = performance.now(); if (!force && now - lastPaint < 200) return; lastPaint = now;
   const j = job; if (!j) return;
-  const pct = j.bytesTotal > 0 ? Math.min(1, j.bytesDone / j.bytesTotal) : (j.filesTotal ? j.filesDone / j.filesTotal : 0);
-  const shown = j.finished && !j.cancelled ? 1 : pct;
-  $("ringArc").setAttribute("stroke-dashoffset", String(351.86 * (1 - shown)));
-  $("pct").textContent = Math.floor(shown * 100) + "%";
+  const ff = j.filesTotal ? j.filesDone / j.filesTotal : 0;
+  const pct = j.bytesTotal > 0 ? Math.min(1, j.bytesDone / j.bytesTotal) * 0.9 + ff * 0.1 : ff;
+  const shown = j.finished && !j.cancelled && !j.fatal ? 1 : pct;
+  $("ringArc").setAttribute("stroke-dashoffset", String(364.42 * (1 - shown)));
+  $("pct").textContent = j.finished && !j.cancelled && !j.fatal ? "✓" : (j.filesTotal || !j.running ? "%" + Math.floor(shown * 100) : "···");
   $("phase").textContent = j.note || j.phase;
+  $("pSub").textContent = j.title;
+  $("nums").textContent = j.filesTotal ? `${j.filesDone} / ${j.filesTotal} dosya · ${fmtSize(j.bytesDone)} / ${fmtSize(j.bytesTotal)}` : "Dosyalar sayılıyor…";
+  const sp = currentSpeed();
+  $("spd").innerHTML = j.running && sp > 0 ? `${fmtSize(sp)}/sn<small>${j.bytesTotal ? "kalan " + fmtTime((j.bytesTotal - j.bytesDone) / sp) : ""}</small>` : (j.finished ? `<small style="margin:0">${fmtTime(j.elapsed)} sürdü</small>` : "–");
   $("curFile").textContent = j.current || " ";
   $("fileBar").style.width = (j.fileSize ? Math.min(100, j.fileDone / j.fileSize * 100) : 0) + "%";
-  $("sFiles").textContent = `${j.filesDone} / ${j.filesTotal}`;
-  $("sBytes").textContent = `${fmtSize(j.bytesDone)} / ${fmtSize(j.bytesTotal)}`;
-  const win = j.samples.length > 1 ? j.samples[j.samples.length - 1] : null;
-  let speed = 0;
-  if (win) { const a = j.samples[0]; speed = (win.b - a.b) / Math.max(0.001, (win.t - a.t) / 1000); }
-  $("sSpeed").textContent = j.running && speed > 0 ? fmtSize(speed) + "/sn" : "–";
-  $("sEta").textContent = j.running && speed > 0 && j.bytesTotal ? fmtTime((j.bytesTotal - j.bytesDone) / speed) : j.finished ? "Bitti" : "–";
 }
-function sample() {
-  const now = performance.now(); job.samples.push({ t: now, b: job.bytesDone });
-  while (job.samples.length > 2 && now - job.samples[0].t > 8000) job.samples.shift();
+function currentSpeed() {
+  const s = job.samples; if (s.length < 2) return 0;
+  const a = s[Math.max(0, s.length - 6)], b = s[s.length - 1];
+  return (b.b - a.b) / Math.max(0.001, (b.t - a.t) / 1000);
+}
+function drawChart() {
+  const c = $("chart"), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = 90;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const pts = job ? job.speeds.slice(-60) : [];
+  ctx.strokeStyle = "rgba(165,180,255,.08)"; ctx.lineWidth = 1;
+  for (let y = 22; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  if (pts.length < 2) return;
+  const max = Math.max(...pts, 1) * 1.15, step = w / 59, x0 = w - (pts.length - 1) * step;
+  const P = pts.map((v, i) => [x0 + i * step, h - 4 - (v / max) * (h - 12)]);
+  ctx.beginPath(); P.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  const line = ctx.createLinearGradient(0, 0, w, 0); line.addColorStop(0, "#22D3EE"); line.addColorStop(1, "#8B5CF6");
+  ctx.strokeStyle = line; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.shadowColor = "rgba(34,211,238,.6)"; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.lineTo(P[P.length - 1][0], h); ctx.lineTo(P[0][0], h); ctx.closePath();
+  const fill = ctx.createLinearGradient(0, 0, 0, h); fill.addColorStop(0, "rgba(34,211,238,.28)"); fill.addColorStop(1, "rgba(34,211,238,0)");
+  ctx.fillStyle = fill; ctx.fill();
+  const [lx, ly] = P[P.length - 1];
+  ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, 7); ctx.fillStyle = "#E8ECFF"; ctx.fill();
+  ctx.fillStyle = "#8C96C3"; ctx.font = "11px system-ui"; ctx.textAlign = "right"; ctx.fillText("en yüksek " + fmtSize(Math.max(...pts)) + "/sn", w - 2, 12);
 }
 
 $("start").onclick = async () => {
-  // Google oturumu yakında dolacaksa şimdi (tıklama anında) yenile.
-  if (!google_.exp || google_.exp < Date.now() + 15 * 60 * 1000) {
-    try { await google_.signIn(); } catch (e) { toast(e.message); return; }
-  }
-  runTransfer();
+  const s = accByKey(sel.src), d = accByKey(sel.dst);
+  try { await ensureFresh(s); } catch (e) { toast(e.message); return; }
+  runTransfer(s, d);
 };
 $("cancel").onclick = () => {
   if (!job || !job.running) return;
+  if ($("cancel").dataset.sure !== "1") { $("cancel").dataset.sure = "1"; $("cancel").textContent = "Emin misin? Tekrar bas"; setTimeout(() => { $("cancel").dataset.sure = ""; if (job && job.running) $("cancel").textContent = "İptal"; }, 4000); return; }
   job.cancelled = true; job.phase = "İptal ediliyor…"; paint(true);
-  if (reauthWaiter) { const w = reauthWaiter; reauthWaiter = null; w.reject(new CancelError("İptal edildi")); }
+  if (reauthWait) { const w = reauthWait; reauthWait = null; w.reject(new CancelError("İptal edildi")); }
 };
 $("done").onclick = () => {
-  job = null; state.selected.clear(); state.dest = null;
-  $("progress").classList.add("hidden"); $("setup").classList.remove("hidden");
-  renderAccounts();
+  job = null; sel.items.clear(); sel.dest = null;
+  $("progress").classList.add("hidden"); $("setup").classList.remove("busy");
+  renderAll();
 };
 window.addEventListener("beforeunload", e => { if (job && job.running) { e.preventDefault(); e.returnValue = ""; } });
 
-async function runTransfer() {
-  const source = srcStore(), dest = dstStore();
-  const items = [...state.selected.values()];
-  const destRoot = state.dest ? state.dest.id : dest.rootId;
-  job = { running: true, finished: false, cancelled: false, phase: "Dosyalar taranıyor…", note: null, current: "", fileDone: 0, fileSize: 0,
-    filesDone: 0, filesTotal: 0, bytesDone: 0, bytesTotal: 0, samples: [], errors: 0, skipped: 0 };
-  $("setup").classList.add("hidden"); $("progress").classList.remove("hidden");
-  $("log").innerHTML = ""; $("log").classList.add("hidden"); $("reauth").classList.add("hidden");
-  $("cancel").classList.remove("hidden"); $("done").classList.add("hidden");
-  $("pTitle").textContent = `${source.name} → ${dest.name}`;
-  paint(true);
-  const tick = setInterval(() => { if (job && job.running) { sample(); paint(true); } }, 1000);
+async function runTransfer(srcAcc, dstAcc) {
+  const source = storeFor(srcAcc), dest = storeFor(dstAcc);
+  const items = [...sel.items.values()];
+  const destRoot = sel.dest ? sel.dest.id : dest.rootId;
+  const title = `${source.name} → ${dest.name}` + (srcAcc.side === dstAcc.side ? ` (${shortName(srcAcc)} → ${shortName(dstAcc)})` : "");
+  job = { running: true, finished: false, cancelled: false, fatal: false, title, phase: "Dosyalar taranıyor…", note: null, current: "", fileDone: 0, fileSize: 0,
+    filesDone: 0, filesTotal: 0, bytesDone: 0, bytesTotal: 0, samples: [], speeds: [], errors: 0, skipped: 0, t0: performance.now(), elapsed: 0 };
+  $("setup").classList.add("busy"); $("flow").classList.add("running"); renderSetup(); $("progress").classList.remove("hidden"); $("progress").classList.add("enter");
+  $("log").innerHTML = ""; $("logBox").classList.add("hidden"); $("reauth").classList.add("hidden");
+  $("cancel").classList.remove("hidden"); $("cancel").textContent = "İptal"; $("done").classList.add("hidden");
+  $("pTitle").textContent = "Aktarım";
+  $("setup").scrollIntoView({ behavior: "smooth", block: "start" });
+  paint(true); drawChart();
+  const tick = setInterval(() => {
+    if (!job || !job.running) return;
+    job.samples.push({ t: performance.now(), b: job.bytesDone }); if (job.samples.length > 30) job.samples.shift();
+    if (job.filesTotal) job.speeds.push(currentSpeed());
+    paint(true); drawChart();
+  }, 1000);
   const err = msg => { job.errors++; logLine("e", "✕ " + msg); };
 
   try {
-    // 1) Tara
     const entries = [], folders = [];
     async function scan(item, dir) {
       if (job.cancelled) throw new CancelError();
       if (item.isFolder) {
         const path = [...dir, item.name]; folders.push(path);
-        job.phase = "Taranıyor: " + path.join("/"); job.filesTotal = entries.length; paint();
+        job.phase = "Taranıyor: " + path.join("/"); paint();
         let kids;
         try { kids = await source.list(item.id); }
         catch (e) { if (e instanceof CancelError) throw e; err(path.join("/") + ": klasör okunamadı (" + e.message + ")"); return; }
@@ -773,7 +1060,6 @@ async function runTransfer() {
     job.bytesTotal = entries.reduce((s, e) => s + (e.item.size || 0), 0);
     job.phase = "Aktarılıyor"; paint(true);
 
-    // 2) Klasör yapısı
     const ids = new Map([["", destRoot]]);
     async function ensure(path) {
       const k = path.join("\u0000"); if (ids.has(k)) return ids.get(k);
@@ -785,12 +1071,11 @@ async function runTransfer() {
       try { await ensure(f); } catch (e) { if (e instanceof CancelError) throw e; err(f.join("/") + ": klasör oluşturulamadı (" + e.message + ")"); }
     }
 
-    // 3) Dosyalar
     for (const { item, dir } of entries) {
       if (job.cancelled) throw new CancelError();
       const shown = [...dir, item.name].join("/");
       const before = job.bytesDone, expected = item.size || 0;
-      job.current = shown; job.fileDone = 0; job.fileSize = expected; job.phase = "Aktarılıyor"; paint(true);
+      job.current = shown; job.fileDone = 0; job.fileSize = expected; paint(true);
       try {
         const parentId = await ensure(dir);
         const raw = await source.opener(item);
@@ -809,24 +1094,45 @@ async function runTransfer() {
       }
       job.filesDone++; job.bytesDone = before + expected; paint(true);
     }
-    job.phase = job.errors ? `Tamamlandı (${job.errors} hata)` : "Tamamlandı";
-    job.bytesDone = job.bytesTotal; job.current = `${job.filesDone - job.errors - job.skipped} dosya kopyalandı` + (job.skipped ? `, ${job.skipped} atlandı` : "");
+    const copied = job.filesDone - job.errors - job.skipped;
+    job.phase = job.errors ? `Tamamlandı · ${job.errors} hata` : "Tamamlandı 🎉";
+    job.bytesDone = job.bytesTotal; job.current = `${Math.max(0, copied)} dosya kopyalandı` + (job.skipped ? `, ${job.skipped} atlandı` : "");
   } catch (e) {
     if (e instanceof CancelError || job.cancelled) { job.cancelled = true; job.phase = "İptal edildi"; }
-    else { err("Aktarım durdu: " + e.message); job.phase = "Hata ile durdu"; }
+    else { job.fatal = true; err("Aktarım durdu: " + e.message); job.phase = "Hata ile durdu"; }
   } finally {
     clearInterval(tick);
-    job.running = false; job.finished = true; job.note = null; job.fileDone = job.fileSize;
-    $("reauth").classList.add("hidden");
+    job.running = false; job.finished = true; job.note = null; job.fileDone = job.fileSize; job.elapsed = (performance.now() - job.t0) / 1000;
+    $("reauth").classList.add("hidden"); reauthWait = null;
     $("cancel").classList.add("hidden"); $("done").classList.remove("hidden");
-    paint(true);
+    $("flow").classList.remove("running");
+    paint(true); drawChart();
+    const status = job.cancelled || job.fatal ? "err" : job.errors ? "warn" : "ok";
+    history_.unshift({ at: Date.now(), title: job.title, files: Math.max(0, job.filesDone - job.errors - job.skipped), bytes: job.cancelled || job.fatal ? job.bytesDone : job.bytesTotal, errors: job.errors, status, cancelled: job.cancelled });
+    history_ = history_.slice(0, 50); store.set("history_v2", history_);
+    renderDashboard();
+    if (status === "ok") celebrate();
   }
 }
 
+/* ===== Konfeti ===== */
+function celebrate() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("confetti"), ctx = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#22D3EE", "#3B82F6", "#8B5CF6", "#EC4899", "#34F5A0", "#FBBF24"];
+  const ps = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 3, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  const t0 = performance.now();
+  (function f(now) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of ps) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); }
+    if (now - t0 < 2800) requestAnimationFrame(f); else ctx.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+
 /* ===== Başlangıç ===== */
-google_.init(); dbx.init();
-renderAccounts();
-dbx.handleRedirect().then(renderAccounts).catch(e => toast(e.message));
+$("greet").textContent = greeting();
+renderAll();
+DAuth.handleRedirect().then(renderAll).catch(e => toast(e.message));
 </script>
 </body>
 </html>
